@@ -8,6 +8,12 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.static("public"));
 
+// Basic error handler for unhandled errors
+process.on('uncaughtException', (err) => {
+  console.error('There was an uncaught error:', err);
+  process.exit(1); // Exit the process to prevent further issues
+});
+
 app.get('/api/download', async (req, res) => {
   const url = req.query.url;
   if (!url) {
