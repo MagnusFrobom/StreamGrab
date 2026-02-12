@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreamGrab</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    form {
+      background-color: #1e1e1e;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+    }
+    input[type="text"] {
+      width: calc(100% - 22px);
+      padding: 10px;
+      margin-bottom: 10px;
+      border: none;
+      border-radius: 4px;
+      background-color: #333;
+      color: white;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      background-color: #6200ea;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #3700b3;
+    }
+  </style>
+</head>
+<body>
+  <form id="downloadForm">
+    <input type="text" id="urlInput" placeholder="Enter video URL" required>
+    <button type="submit">Download</button>
+  </form>
+
+  <script>
+    document.getElementById('downloadForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const url = document.getElementById('urlInput').value;
+      if (!url) {
+        alert('URL is required');
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/download?url=${encodeURIComponent(url)}`, { method: 'GET' });
+        if (response.ok) {
+          const blob = await response.blob();
+          const urlObject = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = urlObject;
+          a.download = 'video.mp4';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } else {
+          alert('Error downloading video');
+        }
+      } catch (error) {
+        console.error(error);
+        alert('An error occurred while downloading the video.');
+      }
+    });
+  </script>
+</body>
+</html>
